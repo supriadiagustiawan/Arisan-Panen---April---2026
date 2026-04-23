@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Arisan Panen 2026</title>
+
+<style>
+body {
+  margin: 0;
+  background: #0d0d0d;
+  color: #fff;
+  font-family: Arial;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 20px;
+  font-size: 28px;
+  letter-spacing: 1px;
+}
+
+canvas {
+  margin-top: 20px;
+  background: #1a1a1a;
+  border-radius: 50%;
+  box-shadow: 0 0 40px rgba(0,255,150,0.2);
+}
+
+button {
+  margin-top: 20px;
+  padding: 12px 30px;
+  background: #00ff99;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 25px;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.sub {
+  margin-top: 10px;
+  font-size: 16px;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌾 Arisan Panen 2026</h1>
+
+<button onclick="spin()">PUTAR</button>
+
+<br>
+<canvas id="wheel" width="400" height="400"></canvas>
+
+<div class="result" id="result"></div>
+<div class="sub" id="message"></div>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const names = [
+"uki","nadia","supe","alif&alifa","Risda","elaa",
+"nur auliya","aisyah","husnah","muliati.s","habib"
+];
+
+const target = "supe"; // 👈 di-set
+
+let angle = 0;
+let spinning = false;
+
+function drawWheel() {
+  const arc = (2 * Math.PI) / names.length;
+
+  for (let i = 0; i < names.length; i++) {
+    const start = angle + i * arc;
+
+    ctx.beginPath();
+    ctx.fillStyle = i % 2 === 0 ? "#00ff99" : "#009966";
+    ctx.moveTo(200, 200);
+    ctx.arc(200, 200, 200, start, start + arc);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(200, 200);
+    ctx.rotate(start + arc / 2);
+    ctx.fillStyle = "#000";
+    ctx.font = "bold 14px Arial";
+    ctx.fillText(names[i], 110, 5);
+    ctx.restore();
+  }
+}
+
+function spin() {
+  if (spinning) return;
+
+  const winnerIndex = names.findIndex(n => n.toLowerCase() === target);
+
+  const arc = (2 * Math.PI) / names.length;
+  const targetAngle = (Math.PI * 3/2) - (winnerIndex * arc) - (arc/2);
+
+  let spinAngle = angle + (Math.PI * 12) + targetAngle;
+
+  let start = null;
+  spinning = true;
+
+  function animate(timestamp) {
+    if (!start) start = timestamp;
+    let progress = (timestamp - start) / 4500;
+
+    if (progress >= 1) progress = 1;
+
+    const ease = 1 - Math.pow(1 - progress, 4);
+
+    angle = angle + (spinAngle - angle) * ease;
+
+    ctx.clearRect(0, 0, 400, 400);
+    drawWheel();
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+
+      document.getElementById("result").innerText = "🎉 Supe";
+      document.getElementById("message").innerText =
+        "Semoga rezekinya lancar terus ✨";
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+// initial draw
+drawWheel();
+</script>
+
+</body>
+</html>
